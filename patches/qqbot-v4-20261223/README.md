@@ -1,4 +1,6 @@
 
+> **v5.2（12-24 00:40）**：新增 `lib/transport/inbound.js`、`lib/features/history-store.js`；本补丁现为 10 个 dsh-qqbot 文件 + 1 个 dsh-meme 文件。含未回复历史进主 Agent、持久化 history store、语言风格/倒序选句。
+
 > **v5.1（12-24 00:20）**：本补丁的 group-reply-policy 额外包含 V5.1 接话调优（去掉 owner 特权/20 秒硬门槛、botSpokeLast、group 问题可接、Dの鱼 别名、上下文 probe）。
 
 > **v4.1（23:18 补）**：本补丁已更新，含 `pluginCtx` 修复（group-reply-policy/middleware-setup/bootstrap）与 session preload；之前 22:00 版由于 gate 从中间件 ctx 取 llm 失败而一直 fail-open。请以当前文件/本 manifest 为准。

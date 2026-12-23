@@ -44,3 +44,14 @@ assert.match(mod.DEFAULT_GROUP_REPLY_PROMPT, /Dの鱼/);
 assert.match(mod.DEFAULT_GROUP_REPLY_PROMPT, /没有特权/);
 assert.match(mod.DEFAULT_GROUP_REPLY_PROMPT, /botSpokeLast/);
 console.log("GROUP_REPLY_V51_PROMPT_TEST_OK");
+
+// V5.2 safety net: pending question from a pending sequence should be promoted.
+const mkInput = (content) => ({ currentMessage: { content }, recentGroupMessages: [{ senderName: "DFMZ", content: "明天吃什么" }] });
+assert.equal(mod.shouldPromotePendingQuestion(mkInput("都睡了吗"), "silent", "group"), true);
+assert.equal(mod.shouldPromotePendingQuestion(mkInput("那鱼呢"), "silent", "old_topic"), true);
+assert.equal(mod.shouldPromotePendingQuestion(mkInput("都睡了吗"), "silent", "previous_speaker"), false);
+assert.equal(mod.shouldPromotePendingQuestion({ ...mkInput("都睡了吗"), recentGroupMessages: [] }, "silent", "group"), false);
+assert.equal(mod.shouldPromotePendingQuestion(mkInput("（不要回复这句话），我看看你修好没"), "silent", "self"), false);
+assert.equal(mod.shouldPromotePendingQuestion(mkInput("卧槽"), "silent", "unclear"), false);
+assert.equal(mod.shouldPromotePendingQuestion(mkInput("都睡了吗"), "reply", "group"), false);
+console.log("GROUP_REPLY_V52_PROMOTE_TEST_OK");

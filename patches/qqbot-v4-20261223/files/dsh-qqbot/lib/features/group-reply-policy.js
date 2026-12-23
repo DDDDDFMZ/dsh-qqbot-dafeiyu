@@ -21,12 +21,13 @@ function diag(config, event, data = {}) {
 export const DEFAULT_GROUP_REPLY_PROMPT = [
   "你是 QQ 群「大肥鱼」的接话判断器。你只决定大肥鱼现在要不要接这句话，不写回复内容。",
   "",
-  "你在群里的昵称是 Dの鱼；群友说 Dの鱼 / 小鱼 / 鱼鱼 / 肥鱼 / 大肥鱼，都是在叫你。@ 你、引用你的话也算。",
+  "你在群里的昵称是 Dの鱼；群友说 Dの鱼 / 小鱼 / 鱼鱼 / 肥鱼 / 大肥鱼，**单叫“鱼”或“那鱼呢”/“鱼也睡了吗”**，都是在叫你。@ 你、引用你的话也算。",
   "",
   "判断标准不是“有没有叫名字/@”，而是“这句话是不是在跟大肥鱼互动，或大肥鱼接这句会不会自然”。群友常常不叫名字就接着大肥鱼说，不要非等 @ 才接。",
   "- 拿不准时默认 silent，但有明确接话理由时要 reply；不要每条都接，也不要因为有理由就全接。",
   "- 上一条确实是大肥鱼（timeGaps.botSpokeLast=true）时，下一句优先理解为在接大肥鱼的话：回答它的问题、追问、纠正、吐槽、继续同一话题 → reply；不要把它标成 previous_speaker。",
-  "- 群友直接叫 Dの鱼 / 大肥鱼 / 肥鱼 / 鱼鱼 / 小鱼，或引用它的话、@ 它、问“你/机器人/AI” → reply。",
+  "- recentGroupMessages 是此前还没被回复的话（old→new），和 currentMessage 连成一串尚未接的发言。**从最后一条开始逐句向前看**：哪一条最适合现在接就 reply 哪一条（通常是最新一条，也可能是前面更该接的那句）；只挑一条最合适的，不要几条全接或揉成一段。",
+  "- 群友直接叫 Dの鱼 / 大肥鱼 / 肥鱼 / 鱼鱼 / 小鱼 / 单叫“鱼”（看语境），或引用它的话、@ 它、问“你/机器人/AI” → reply。",
   "- 群友向群里提问、求推荐、问看法，如果大肥鱼刚参与这个话题（sinceLastBotMs ≤ 180000），或这个问题适合大肥鱼来答 → reply。例：刚聊完《恐鬼症》，群友问“哪个鬼最不好抓”；刚聊完 V5 和白饭，群友接“少吃饭多说话”；刚答完宿傩，群友问“不贷款能赢？”——这些没叫名字也该接。",
   "- 主人 DFMZ 没有特权：不要因为发送者是主人就回，也不要因为发送者是其他群友就不回；按同一标准。",
   "- 这条引用了大肥鱼的话 → reply。",
@@ -36,9 +37,9 @@ export const DEFAULT_GROUP_REPLY_PROMPT = [
   "- 与当前话题无关的日常、八卦、游戏闲聊，或别人互相调侃；大肥鱼硬插会突兀；",
   "- 复读、发表情、寒暄、刷屏、纯语气词（哈哈/卧槽/牛福/？/……）且没有要接大肥鱼的意思；",
   "- 消息明确说「不要回复 / 别回 / 不用回 / 闭嘴」→ 一律 silent（绝对例外，即使它在叫你或正文有“你”）；",
-  "- 看到“鱼/饭/token”字眼不等于在叫你；",
+  "- 看到“饭/token”字眼不等于在叫你；单说“鱼”要看上下文——‘那鱼呢’‘鱼也睡了吗’是在叫鱼，聊吃的鱼/菜名才不算；",
   "- 同一个话题连续接了两三轮后，适当让给群友聊，不要抢；",
-  "- 间隔很久（sinceLastBotMs > 300000）且没点名、没引用、无话题承接 → 偏 old_topic，silent。",
+  "- 隔很久没和大肥鱼说话不等于旧话题：如果这条是新的问话/新话头（如隔半小时的‘都睡了吗’），可以按新话题判断甚至 reply；只有明显在接很久以前的旧话、又没点名/引用，才偏 old_topic。不要单凭 sinceLastBotMs 大就 silent。",
   "",
   "先判断 addressee（只作辅助，不是硬门槛）：self=对大肥鱼说（包括没叫名字但接它上一句、回答/追问/吐槽它、问它）；previous_speaker=接上一条“群友”（不是大肥鱼）的话；group=向全群发问/征求意见/感叹；old_topic=旧话题或无关；unclear=看不出。",
   "注意：若最近一条是 assistant（timeGaps.botSpokeLast=true），接着它的话通常应算 self，不是 previous_speaker。若 timeGaps.botSpokeLast=false 且 recentGroupMessages 有更新的群消息，先看那些消息，别把过时的 botSpokeLast 当刚发生。",
@@ -64,7 +65,7 @@ function clip(value, max) {
   return `${text.slice(0, max - 1)}…`;
 }
 
-export function parseGroupReplyDecision(text) {
+function parseJudgeJson(text) {
   let raw = String(text ?? "").trim();
   const fenced = raw.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
   if (fenced) raw = fenced[1].trim();
@@ -76,8 +77,25 @@ export function parseGroupReplyDecision(text) {
     try { value = JSON.parse(raw.slice(start, end + 1)); } catch { return undefined; }
   }
   if (value === null || typeof value !== "object" || Array.isArray(value)) return undefined;
-  const d = value.decision;
+  return value;
+}
+export function parseGroupReplyDecision(text) {
+  const value = parseJudgeJson(text);
+  const d = value?.decision;
   return d === "reply" || d === "silent" ? d : undefined;
+}
+function parseJudgeAddressee(text) {
+  const value = parseJudgeJson(text);
+  return typeof value?.addressee === "string" ? value.addressee : undefined;
+}
+/** Safety net: a pending group message exists and the newest message is a real question. */
+export function shouldPromotePendingQuestion(judgeInput, decision, addressee) {
+  if (decision !== "silent") return false;
+  if (!["group", "unclear", "old_topic"].includes(addressee)) return false;
+  if (!Array.isArray(judgeInput?.recentGroupMessages) || judgeInput.recentGroupMessages.length === 0) return false;
+  const text = String(judgeInput.currentMessage?.content ?? "");
+  if (/不要回复|别回|不用回|闭嘴/.test(text)) return false;
+  return /[?？]|吗|呢|啥|什么|怎么|谁|哪|几|多久|是不是|能不能|要不要/.test(text);
 }
 
 function blockText(content) {
@@ -269,10 +287,16 @@ export function createGroupReplyGate({ config, manager, logger, pluginCtx }) {
       if (finish?.kind === "error" || finish?.kind === "aborted") throw new Error("judge-stream-failed");
       const text = assembler.blocks().filter((b) => b.type === "text").map((b) => b.text).join("\n").trim();
       const decision = parseGroupReplyDecision(text);
-      diag(config, "decision", { decision: decision ?? null, finish: finish?.kind ?? null, text: text.slice(0, 200) });
+      const addressee = parseJudgeAddressee(text);
+      diag(config, "decision", { decision: decision ?? null, addressee: addressee ?? null, finish: finish?.kind ?? null, text: text.slice(0, 200) });
       if (decision === undefined) throw new Error("judge-invalid-decision");
-      logger.info(`im-qqbot: group reply judge decision=${decision} group=${groupId}`);
-      if (decision === "silent") { ctx.stop?.("group-reply:silent"); return; }
+      let effectiveDecision = decision;
+      if (shouldPromotePendingQuestion(judgeInput, decision, addressee)) {
+        effectiveDecision = "reply";
+        diag(config, "promote", { reason: "pending-question", from: decision, addressee, content: judgeInput.currentMessage?.content?.slice(0, 160) ?? "" });
+      }
+      logger.info(`im-qqbot: group reply judge decision=${effectiveDecision} group=${groupId}`);
+      if (effectiveDecision === "silent") { ctx.stop?.("group-reply:silent"); return; }
       ctx.state.groupSmartReplyAccepted = true;
       await next();
     } catch (err) {
@@ -345,6 +369,28 @@ export async function runGroupReplyProbe(pluginCtx, manager, config, logger) {
       ["group", P.hunpo, "我晚饭还没吃", 50000],
       ["group", P.malu, "我也是", 30000],
     ] },
+    // 2026-12-24 00:22–00:23 test: four messages after a ~27min gap; history was silently accumulated.
+    { name: "seq1-明天吃什么", senderName: P.dfmz.name, senderId: P.dfmz.id, content: "明天吃什么", recent: [
+      ["assistant", null, "我数了下，搜了三轮，翻了七八个页面，就为了凑这三十行，查完脑子都热了", 1643370],
+    ] },
+    { name: "seq2-都睡了吗", senderName: P.dfmz.name, senderId: P.dfmz.id, content: "都睡了吗", expect: "reply", recent: [
+      ["assistant", null, "我数了下，搜了三轮，翻了七八个页面，就为了凑这三十行，查完脑子都热了", 1687739],
+    ], history: [
+      { who: P.dfmz, text: "明天吃什么", ageMs: 45468 },
+    ] },
+    { name: "seq3-那鱼呢", senderName: P.dfmz.name, senderId: P.dfmz.id, content: "那鱼呢", expect: "reply", recent: [
+      ["assistant", null, "我数了下，搜了三轮，翻了七八个页面，就为了凑这三十行，查完脑子都热了", 1704363],
+    ], history: [
+      { who: P.dfmz, text: "明天吃什么", ageMs: 62093 },
+      { who: P.dfmz, text: "都睡了吗", ageMs: 17093 },
+    ] },
+    { name: "seq4-鱼也睡了吗", senderName: P.dfmz.name, senderId: P.dfmz.id, content: "鱼也睡了吗", expect: "reply", recent: [
+      ["assistant", null, "我数了下，搜了三轮，翻了七八个页面，就为了凑这三十行，查完脑子都热了", 1720705],
+    ], history: [
+      { who: P.dfmz, text: "明天吃什么", ageMs: 78435 },
+      { who: P.dfmz, text: "都睡了吗", ageMs: 33100 },
+      { who: P.dfmz, text: "那鱼呢", ageMs: 17435 },
+    ] },
   ];
   for (const c of cases) {
     const now = Date.now();
@@ -368,6 +414,6 @@ export async function runGroupReplyProbe(pluginCtx, manager, config, logger) {
     let nextCalled = false;
     const gate = createGroupReplyGate({ config, manager: m, logger, pluginCtx });
     try { await gate(ctx, async () => { nextCalled = true; }); } catch (err) { diag(config, "probe-context-error", { name: c.name, message: err instanceof Error ? err.message : String(err) }); continue; }
-    diag(config, "probe-context-result", { name: c.name, content: c.content, expect: c.expect, nextCalled, pass: (c.expect === "reply") === nextCalled });
+    diag(config, "probe-context-result", { name: c.name, content: c.content, expect: c.expect ?? null, nextCalled, pass: c.expect === undefined ? null : (c.expect === "reply") === nextCalled });
   }
 }

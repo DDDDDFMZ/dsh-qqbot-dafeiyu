@@ -9,7 +9,9 @@
 | `lexicon.jsonl` | 已批准黑话/群内词（term、aliases、meaning、usage、warn、example、source） |
 | `people.jsonl` | 群友档案（openid、name、aliases、role、notes、evidence）——目前 DFMZ（主人）、魂魄、馬鹿 |
 | `moments.jsonl` | 群梗/事件碎片（title、text、source） |
+| `language-styles.jsonl` | 群友语言风格档案（summary、examples、status）——可人工确认/微调 |
 | `style-notes.md` | 主人对语气/风格的反馈便签 |
+| `topic-seeds.jsonl` | 主动起话题的候选种子（direction 3；尚未启用发送） |
 | `candidates.jsonl` | 待审核候选（`status: pending/approved/rejected`） |
 | `.curator-state.json` | 最近一次自动扫描记录（不提交到 git） |
 | `curator.log` | 自动扫描日志（不提交到 git） |
@@ -24,12 +26,19 @@ node scripts\knowledge_curator.mjs list                 # 查看待审核
 node scripts\knowledge_curator.mjs approve <id> --meaning "……" [--usage ...] [--warn ...] [--example ...]
 node scripts\knowledge_curator.mjs reject <id>
 node scripts\knowledge_curator.mjs propose --term "新词" --context "原句"   # 手动提出
+node scripts\knowledge_curator.mjs propose --kind style --name "馬鹿" --style "爱玩谐音梗..." --examples "扎啤,8+2"
 node scripts\knowledge_curator.mjs sync                # 已批准词条 → net-slang.extraTerms；people/moments → groupPrompt
 ```
 
 - `approve` 字典候选时**必须**给 `--meaning`（自动扫描不会编释义）；`propose` 可先占位。
 - `sync` 会改：`C:\Users\ASUS\.dsh\profiles\qqbot\cordis.patch.yml` 的 `net-slang.extraTerms`、`im-qqbot.groupPrompt`（`<!-- dafeiyu-knowledge:start/end -->` 区块），以及仓库里的 `config\group-prompt.md`。改完重启 qqbot 生效（`qqbot-ctl.ps1 -Action refresh`）。
 - 运行时读词：dsh-net-slang 的 `slang_lookup` 工具（已加入 preset-chat 的 allow list）；词表内联速查只给 top 60。
+
+## 语言风格（direction 1）
+
+- `language-styles.jsonl` 三份初稿来自 V5 群聊（DFMZ/魂魄/馬鹿），经 `sync` 写进 groupPrompt 的 `speaking style` 行；当前状态 `approved`，**可直接编辑 summary / examples / 把 status 改成 draft 后 sync** 来撤下。
+- 要新增：`propose --kind style --name ... --style ... --examples ...` → `approve <id>`。
+- 初稿属于“自动观察 + 人工可改”，不是硬性规则；若发现不符合，改掉即可。
 
 ## 自动 curator（P4 v0）
 

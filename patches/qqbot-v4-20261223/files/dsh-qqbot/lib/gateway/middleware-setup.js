@@ -7,6 +7,7 @@ import { getHistoryStore, historyGroupKey } from "../features/history-store.js";
 import { messageSenderName } from "../shared/message-sender-name.js";
 import { normalizeGroupMentions } from "../transport/mentions.js";
 import { createGroupReplyGate } from "../features/group-reply-policy.js";
+import { join as joinPath } from "node:path";
 export function setupMiddlewares(bot, config, manager, logger, pluginCtx) {
     // 1. 错误兜底（最外层洋葱皮）
     bot.use(errorHandler());
@@ -70,7 +71,7 @@ export function setupMiddlewares(bot, config, manager, logger, pluginCtx) {
     //    store 走共享单例（getHistoryStore），groupKey 带 appId 前缀，供回复后清空
     bot.use(historyBuffer({
         limit: config.historyLimit,
-        store: getHistoryStore(),
+        store: getHistoryStore(joinPath(config.cwd ?? process.cwd(), '..', 'logs', 'qqbot-group-history.json')),
         recordOnSkip: true,
         groupKey: (ctx) => {
             const gid = ctx.message.groupOpenid;
