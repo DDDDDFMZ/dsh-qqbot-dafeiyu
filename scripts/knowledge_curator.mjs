@@ -129,6 +129,7 @@ async function scanCommand(args) {
   const knownTerm = (t) => { if (!api) return false; try { return api.lookup(t).exact.length > 0; } catch { return false; } };
   const lexKeys = new Set(); for (const e of approved(ledger.lexicon)) for (const k of [e.term, ...(e.aliases ?? [])]) lexKeys.add(normalizeTerm(k));
   const personIds = new Set(ledger.people.map((p) => p.openid));
+  const personNames = new Set(ledger.people.map((p) => p.name));
   const seenIds = new Set(cands.map((c) => c.id));
   const newCands = [];
   let msgCount = 0;
@@ -136,7 +137,7 @@ async function scanCommand(args) {
     const msgs = loadMessages(s.file); msgCount += msgs.length;
     for (const m of msgs) {
       if (m.type !== 'user/message') continue;
-      if (m.openid && !personIds.has(m.openid)) {
+      if (m.openid && !personIds.has(m.openid) && !personNames.has(m.senderName)) {
         const id = hashId('cand-person-', m.openid);
         if (!seenIds.has(id)) { newCands.push({ id, kind: 'people', status: 'pending', name: m.senderName || '未知群友', openid: m.openid, context: clip(m.text, 200), source: { session: s.session, ts: m.time ?? null }, createdAt: new Date().toISOString(), proposedBy: 'auto-scan' }); seenIds.add(id); }
       }

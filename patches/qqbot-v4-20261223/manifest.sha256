@@ -1,6 +1,6 @@
 7655f9201fbe3820e117cead0b0d08ae55954967a4bc7ab76352297f50e87ff6  dsh-qqbot/lib/transport/mentions.js
 cd7f9c917fa262f424b207e6026cb04cb0264dd65cbccf38291da8f51fe7ad76  dsh-qqbot/lib/transport/inbound.js
-30c2f4ddbd03a3f2ab91aa29b0ea7dfa26d67d27d12d4c044270a52343252fd2  dsh-qqbot/lib/features/group-reply-policy.js
+6dd341d6cf3781a44140d99f206bcd77a36e44152fff8880076d9b4137c73308  dsh-qqbot/lib/features/group-reply-policy.js
 990e97e6b958f43c39076e045872b7c1edaf3a0d92464acc01b7ea9fca3284b9  dsh-qqbot/lib/features/history-store.js
 796dc37eb768e17d8dc761c77abde7e4f388af40fb3215fcfff6af2db582b52e  dsh-qqbot/lib/gateway/middleware-setup.js
 936137b23f7a59be0671dad85aa084acfdd85da7aa0136052f965c6283d37bdf  dsh-qqbot/lib/gateway/bootstrap.js

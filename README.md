@@ -1,11 +1,12 @@
-# DeepSeek × QQ 群聊助手（大肥鱼版） · v4.1
+# DeepSeek × QQ 群聊助手（大肥鱼版） · v5.3
 
 > 2026-12-23 晚 ｜ DSH `0.3.0-rc.4` ｜ 独立 `qqbot` profile ｜ 已绑定 QQ Bot：`bound` / `connected`
 > **v4.1 已部署并运行**：真正修好 gate 取 llm 的 ctx bug（v4 曾全部 fail-open）、加 session preload；提示词 v4、vision/send_meme 加固保留。
 > 最新复盘与 7 项路线见 [docs/V5-ANALYSIS-PLAN.md](docs/V5-ANALYSIS-PLAN.md)。
+> **V5.3（12-24 00:50）API Key 路由**：qqbot/desktop 模型改走 `deepseek-official/deepseek-flash`（key 在 DSH 凭据库，不入库），token 消耗可在 DeepSeek 平台看；见 [docs/V5.3-API-KEY.md](docs/V5.3-API-KEY.md)。
 > **V5.2（12-24 00:40）未回复历史 + 倒序选句 + 语言风格**：修「四句只看到最后一句」——gate 放行的未@消息也带 pending history、长间隔不再当旧话题、单叫“鱼”也算叫 Dの鱼；见 [docs/V5.2-PENDING-HISTORY.md](docs/V5.2-PENDING-HISTORY.md)。
 > **V5.1（12-24 00:20）智能接话调优**：修正「只接主人」——放宽 20 秒/owner 特权/addressee 硬门槛；见 [docs/V5.1-SMART-REPLY.md](docs/V5.1-SMART-REPLY.md)。
-> **P1–P4 已实施**：[docs/V5-IMPLEMENTATION.md](docs/V5-IMPLEMENTATION.md) ｜ GitHub 私有仓库：https://github.com/DDDDDFMZ/dsh-qqbot-dafeiyu
+> **P1–P4 已实施**：[docs/V5-IMPLEMENTATION.md](docs/V5-IMPLEMENTATION.md) ｜ GitHub 公开仓库（已审计/脱敏）：https://github.com/DDDDDFMZ/dsh-qqbot-dafeiyu
 > 最新文档 [docs/V4-UPDATE.md](docs/V4-UPDATE.md)；手机 QQ 全量消息前提见 [docs/V3-UPDATE.md](docs/V3-UPDATE.md) §1（必须先开，否则一切无从谈起）。
 
 v1（2026-12-22）完成官方 Bot 部署；v2（12-23 中午）修掉 complete prompt 根因并加上大肥鱼设定卡/表情包/文件/远程任务；**v3（12-23 晚）处理多个 @、全量水群、戳一戳边界与提示词 v3.2**。
@@ -66,8 +67,8 @@ v2 把 `persona.complete` 改为 `false`，让 QQ 规则与社区 `dsh-meme` 的
 
 - `qqbot` profile：`C:\Users\ASUS\.dsh\profiles\qqbot`（独立于 `desktop`）；
 - 插件：`@tencent-connect/dsh-qqbot` main `0f84f1f5…` + `dsh-meme@0.2.1`；
-- 模型：`deepseek-account/deepseek-flash`（复用 DSH 登录账号；API Key 切换见 V2 文档）；
-- 安全：`chat` 预设只开放 6 个工具（`web_search`、`web_fetch`、`send_meme`、`meme_list`、`qqbot_send_file`、`qqbot_describe_image`）；c2c/群/命令三个 allowlist；群聊/私聊权限与 owner 见 [docs/V2-UPDATE.md](docs/V2-UPDATE.md)。
+- 模型：`deepseek-official/deepseek-flash`（DeepSeek API Key 路由；key 存在 DSH 凭据库 `~/.dsh/.credentials.yaml`，不在本仓库；见 [docs/V5.3-API-KEY.md](docs/V5.3-API-KEY.md)）；
+- 安全：`chat` 预设开放 7 个工具（`web_search`、`web_fetch`、`send_meme`、`meme_list`、`qqbot_send_file`、`qqbot_describe_image`、`slang_lookup`）；c2c/群/命令三个 allowlist；群聊/私聊权限与 owner 见 [docs/V2-UPDATE.md](docs/V2-UPDATE.md)。
 - 群聊 owner：**DFMZ**（按发送者 OpenID 识别，不是按昵称，详见 V2 文档）；其他群友不叫主人。
 - `sendFile.extraRoots`：`qqbot\node_modules\dsh-meme\memes` 与 `C:\Users\ASUS\.dsh\meme-packs`；仍 `restrictPaths:true`。
 
@@ -75,7 +76,9 @@ v2 把 `persona.complete` 改为 `false`，让 QQ 规则与社区 `dsh-meme` 的
 
 | 文件 | 内容 |
 |---|---|
-| [docs/V5.2-PENDING-HISTORY.md](docs/V5.2-PENDING-HISTORY.md) | **最新**：四句测试的真实日志（16:22–16:23）、未回复历史进入主 Agent、persistent history、语言风格、topic seeds |
+| [docs/V5.3-API-KEY.md](docs/V5.3-API-KEY.md) | **最新**：切到 DeepSeek API Key 路由（qqbot/desktop）、消耗查看入口、回滚 |
+| [docs/PUBLIC-RELEASE-AUDIT.md](docs/PUBLIC-RELEASE-AUDIT.md) | 公开前审计：密钥全历史扫描 0 命中、OpenID/邮箱脱敏、仓库公开 |
+| [docs/V5.2-PENDING-HISTORY.md](docs/V5.2-PENDING-HISTORY.md) | V5.2：四句测试真实日志、未回复历史进入主 Agent、persistent history、语言风格、topic seeds |
 | [docs/V5.1-SMART-REPLY.md](docs/V5.1-SMART-REPLY.md) | **最新**：V5「只接主人」的聊天证据、根因与 v5.1 放宽（时间/owner/addressee）、9 条回放 probe |
 | [docs/V5-IMPLEMENTATION.md](docs/V5-IMPLEMENTATION.md) | **最新**：P1 网络用语 dsh-net-slang、P2 时间差/指向、P3 knowledge 账本、P4 自动 curator |
 | [docs/V5-ANALYSIS-PLAN.md](docs/V5-ANALYSIS-PLAN.md) | V4 聊天复盘、gate ctx bug 与 v4.1 修复、7 项建议与难度顺序 |

@@ -54,7 +54,7 @@ v1 写好的 `groupPrompt` / `directPrompt` **实际上从未进入模型**。�
 
 主流大肥鱼卡往往假设只有一个“主人”，但这个群有多个成员。折中：**不能把所有人都叫主人**。
 
-- 群里 DFMZ 是 owner/主人；以**发送者 OpenID** 识别：`<OWNER_OPENID>`（显示名会变，ID 不变）。**只有这个 ID 可以叫“主人”**。
+- 群里 DFMZ 是 owner/主人；以**发送者 OpenID** 识别：`<OWNER_OPENID>`（公开仓库占位符；真实值在本地 live 配置）（显示名会变，ID 不变）。**只有这个 ID 可以叫“主人”**。
 - 其他群友按昵称或“你”称呼；不叫主人、不暧昧、不把私聊或别人的话带进来。
 - 私聊白名单当前只有主人 DFMZ；私聊里可以直接叫主人。
 - 这个映射写在 `groupPrompt`/`directPrompt`（`config/group-prompt.md`、`config/direct-prompt.md`）里；如果 owner 换人或换 bot，需要同步改。

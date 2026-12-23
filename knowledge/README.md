@@ -63,4 +63,4 @@ node scripts\knowledge_curator.mjs sync                # 已批准词条 → net
 - 只读本机 DSH 的 QQ session 日志；不外传、不联网。
 - `groupPrompt` 只放经过主人审核的摘要（带「内部参考，不主动背」字样）；不要把未审核候选塞进 prompt。
 - 不让模型直接改 system prompt / config；`sync` 是由人运行的脚本。
-- `knowledge/*.jsonl` 有群友 OpenID；本仓库为 GitHub 私有仓库，不要公开。
+- 公开仓库中群友 OpenID 已全部换成 `<OWNER_OPENID>` / `<HUNPO_OPENID>` / `<MALU_OPENID>` 占位符（真实值仅在本机 live 配置）；公开前扫描见 [docs/PUBLIC-RELEASE-AUDIT.md](../docs/PUBLIC-RELEASE-AUDIT.md)。

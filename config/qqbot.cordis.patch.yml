@@ -1,7 +1,7 @@
-# qqbot v5.2 baseline configuration for @tencent-connect/dsh-qqbot
-# Generated 2026-12-24 00:45 from the live qqbot profile. AppID/AppSecret replaced; allowlists cleared.
-# Owner OpenID remains inside prompt text (needed for owner recognition).
-# Includes: complete:false chat preset, groupSmartReply v5.2 (pluginCtx/preload/timeGaps/botSpokeLast/pending history/main-agent history/style/topic seeds/promote),
+# qqbot v5.3 baseline configuration for @tencent-connect/dsh-qqbot
+# Generated 2026-12-24 00:50 from the live qqbot profile. AppID/AppSecret replaced; allowlists cleared.
+# Owner OpenID remains inside prompt text (needed for owner recognition); public copy replaces it with <OWNER_OPENID>.
+# Includes: complete:false chat preset, groupSmartReply v5.2, deepseek-official/deepseek-flash via DSH credential store,
 # vision.maxTokens=2048, dsh-net-slang + slang_lookup allow-list + extraTerms, knowledge block in groupPrompt.
 # Live profile: C:\Users\ASUS\.dsh\profiles\qqbot\cordis.patch.yml
 # qqbot profile override for @tencent-connect/dsh-qqbot
@@ -11,14 +11,14 @@
 - id: agent-default-model
   name: '@deepseek-ai/dsh-agent-default-model'
   config:
-    provider: deepseek-account
+    provider: deepseek-official
     model: deepseek-flash
 
 - id: im-qqbot
   name: '@tencent-connect/dsh-qqbot'
   config:
     # appId/appSecret intentionally omitted until the in-app QR binding flow fills them.
-    provider: deepseek-account
+    provider: deepseek-official
     model: deepseek-flash
     preset: chat
     cwd: 'D:\Work\chat\qqbot-workspace'
@@ -85,7 +85,7 @@
       ttlHours: 24
     vision:
       enabled: true
-      provider: deepseek-account
+      provider: deepseek-official
       model: deepseek-flash
       defaultPrompt: 用中文简要描述这张图：主体、动作、关键文字和梗；看不清就直说。
       maxBytes: 10485760

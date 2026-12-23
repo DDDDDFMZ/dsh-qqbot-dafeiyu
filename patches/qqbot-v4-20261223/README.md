@@ -1,4 +1,6 @@
 
+> **公开版脱敏**：group-reply-policy.js 的 probe 用 OpenID 已换为 `<OWNER_OPENID>` / `<HUNPO_OPENID>` / `<MALU_OPENID>`，manifest 已按脱敏后文件重算；live 运行版不受影响。
+
 > **v5.2（12-24 00:40）**：新增 `lib/transport/inbound.js`、`lib/features/history-store.js`；本补丁现为 10 个 dsh-qqbot 文件 + 1 个 dsh-meme 文件。含未回复历史进主 Agent、持久化 history store、语言风格/倒序选句。
 
 > **v5.1（12-24 00:20）**：本补丁的 group-reply-policy 额外包含 V5.1 接话调优（去掉 owner 特权/20 秒硬门槛、botSpokeLast、group 问题可接、Dの鱼 别名、上下文 probe）。

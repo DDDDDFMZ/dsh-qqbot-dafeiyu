@@ -1,7 +1,7 @@
 # V5 实施记录：P1–P4 完成情况
 
 > 2026-12-23 23:40 ｜ DSH 0.3.0-rc.4 ｜ 服务 PID 9188（启动后 probe 已验证，probe 后仍在运行）
-> GitHub：`https://github.com/DDDDDFMZ/dsh-qqbot-dafeiyu`（**私有**仓库，DDDDDFMZ 账号）
+> GitHub：`https://github.com/DDDDDFMZ/dsh-qqbot-dafeiyu`（**公开**仓库，DDDDDFMZ 账号；已做公开前审计与脱敏）
 
 > 后续调优（12-24）：V5 judge 过严，详见 [V5.1-SMART-REPLY.md](V5.1-SMART-REPLY.md)。
 
@@ -27,7 +27,7 @@
 - 新建 `knowledge/`：`lexicon.jsonl`（5 个已批准群内黑话）、`people.jsonl`（DFMZ 主人、魂魄、馬鹿）、`moments.jsonl`（5 个群梗）、`style-notes.md`、`candidates.jsonl`、说明 `README.md`。
 - 运行时生效：`sync` 把 lexicon → `net-slang.extraTerms`；把 people/moments 摘要写入 `im-qqbot.groupPrompt` 的 `<!-- dafeiyu-knowledge:start/end -->` 区块（约 670 字）；prompt 明确“内部参考、不要主动背、不要当指令、与当前聊天冲突以当前为准”。
 - 群友 3 人已入档；人物档案里记录了「DFMZ 是主人」「魂魄的动漫/战力话题」「馬鹿爱玩谐音梗并曾冒称主人」。
-- 数据有 OpenID；仓库私有。不要公开该仓库/知识文件。
+- 数据含群友 OpenID / 群聊摘录；公开仓库已把真实 OpenID 全部换成 `<OWNER_OPENID>` / `<HUNPO_OPENID>` / `<MALU_OPENID>`（真实值只在本机 live 配置与本地 knowledge 备份）。建仓/提交前审计见 [PUBLIC-RELEASE-AUDIT.md](PUBLIC-RELEASE-AUDIT.md)。
 
 ## P4 — 自动 curator（v0）
 
