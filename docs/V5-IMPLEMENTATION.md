@@ -3,6 +3,8 @@
 > 2026-12-23 23:40 ｜ DSH 0.3.0-rc.4 ｜ 服务 PID 9188（启动后 probe 已验证，probe 后仍在运行）
 > GitHub：`https://github.com/DDDDDFMZ/dsh-qqbot-dafeiyu`（**私有**仓库，DDDDDFMZ 账号）
 
+> 后续调优（12-24）：V5 judge 过严，详见 [V5.1-SMART-REPLY.md](V5.1-SMART-REPLY.md)。
+
 ## P1 — dsh-net-slang（网络用语）
 
 - 安装：`dsh-net-slang@1.1.1`（MIT）到 qqbot profile；profile 依赖现在含 `@tencent-connect/dsh-qqbot`、`dsh-meme@0.2.1`、`dsh-net-slang@1.1.1`。

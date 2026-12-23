@@ -3,6 +3,7 @@
 > 2026-12-23 晚 ｜ DSH `0.3.0-rc.4` ｜ 独立 `qqbot` profile ｜ 已绑定 QQ Bot：`bound` / `connected`
 > **v4.1 已部署并运行**：真正修好 gate 取 llm 的 ctx bug（v4 曾全部 fail-open）、加 session preload；提示词 v4、vision/send_meme 加固保留。
 > 最新复盘与 7 项路线见 [docs/V5-ANALYSIS-PLAN.md](docs/V5-ANALYSIS-PLAN.md)。
+> **V5.1（12-24 00:20）智能接话调优**：修正「只接主人」——放宽 20 秒/owner 特权/addressee 硬门槛；见 [docs/V5.1-SMART-REPLY.md](docs/V5.1-SMART-REPLY.md)。
 > **P1–P4 已实施**：[docs/V5-IMPLEMENTATION.md](docs/V5-IMPLEMENTATION.md) ｜ GitHub 私有仓库：https://github.com/DDDDDFMZ/dsh-qqbot-dafeiyu
 > 最新文档 [docs/V4-UPDATE.md](docs/V4-UPDATE.md)；手机 QQ 全量消息前提见 [docs/V3-UPDATE.md](docs/V3-UPDATE.md) §1（必须先开，否则一切无从谈起）。
 
@@ -73,6 +74,7 @@ v2 把 `persona.complete` 改为 `false`，让 QQ 规则与社区 `dsh-meme` 的
 
 | 文件 | 内容 |
 |---|---|
+| [docs/V5.1-SMART-REPLY.md](docs/V5.1-SMART-REPLY.md) | **最新**：V5「只接主人」的聊天证据、根因与 v5.1 放宽（时间/owner/addressee）、9 条回放 probe |
 | [docs/V5-IMPLEMENTATION.md](docs/V5-IMPLEMENTATION.md) | **最新**：P1 网络用语 dsh-net-slang、P2 时间差/指向、P3 knowledge 账本、P4 自动 curator |
 | [docs/V5-ANALYSIS-PLAN.md](docs/V5-ANALYSIS-PLAN.md) | V4 聊天复盘、gate ctx bug 与 v4.1 修复、7 项建议与难度顺序 |
 | [docs/V4-UPDATE.md](docs/V4-UPDATE.md) | v4：提示词 v4、vision/send_meme 加固（§1 智能接话原结论已被 v4.1 更正） |

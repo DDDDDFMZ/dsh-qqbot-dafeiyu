@@ -39,3 +39,8 @@ assert.ok(input.timeGaps.sinceLastConversationMs >= 59000 && input.timeGaps.sinc
 assert.ok(input.timeGaps.sinceLastBotMs >= 119000, "last bot age");
 assert.ok(input.recentConversation[0].ageMs >= 179000, "per-row ageMs");
 console.log("GROUP_REPLY_V4_CONTEXT_TEST_OK", input.recentConversation.length);
+
+assert.match(mod.DEFAULT_GROUP_REPLY_PROMPT, /Dの鱼/);
+assert.match(mod.DEFAULT_GROUP_REPLY_PROMPT, /没有特权/);
+assert.match(mod.DEFAULT_GROUP_REPLY_PROMPT, /botSpokeLast/);
+console.log("GROUP_REPLY_V51_PROMPT_TEST_OK");
