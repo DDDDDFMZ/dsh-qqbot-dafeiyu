@@ -1,0 +1,20 @@
+# Local secrets, runtime and raw chat logs (never commit)
+logs/
+run/
+.review/
+*.zstd
+*.log
+# Downloaded third-party source / audit bundles
+research/community-2026-12-23/
+research/dsh-qqbot/
+research/v3-2026-12-23/
+# Local dev scratch
+scripts/dev/testtmp/
+scripts/dev/logs/
+**/node_modules/
+**/__pycache__/
+*.pyc
+# Python / editors
+.venv/
+.idea/
+.vscode/
