@@ -18,3 +18,5 @@ scripts/dev/logs/
 .venv/
 .idea/
 .vscode/
+knowledge/curator.log
+knowledge/.curator-state.json

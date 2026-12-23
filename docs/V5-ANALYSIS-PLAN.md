@@ -1,5 +1,7 @@
 # V5 分析：V4 聊天复盘、智能接话根因（已修）与 7 项路线
 
+> 进度：**P1–P4 已实施**，见 [V5-IMPLEMENTATION.md](V5-IMPLEMENTATION.md)。
+
 > 2026-12-23 23:18 ｜ DSH `0.3.0-rc.4` ｜ 服务 PID 3404，`bound` / `connected`。
 > 结论先说：**「每句都回」的根因已经找到并修好**——不是 prompt，也不是 Qwen；是 v4 的智能接话 gate 取错 ctx，读不到 `llm`，每次都 fail-open。
 

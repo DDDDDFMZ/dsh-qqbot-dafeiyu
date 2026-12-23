@@ -7,10 +7,10 @@ registerHooks({ resolve(specifier, context, nextResolve) { if (specifier === "@d
 const mod = await import(policyUrl);
 let captured;
 const events = [
-  { type: "user/message", data: { role: "user", source: { kind: "user" }, content: [{ type: "text", text: "[DFMZ (owner)] 哈哈" }] } },
-  { type: "user/message", data: { role: "user", source: { kind: "latest-reminder" }, content: [{ type: "text", text: "<system-reminder>time</system-reminder>" }] } },
-  { type: "assistant/message", data: { message: { role: "assistant", content: [{ type: "reasoning", text: "think" }, { type: "text", text: "笑啥" }] } } },
-  { type: "user/message", data: { role: "user", source: { kind: "user" }, content: [{ type: "text", text: "[魂魄 (member)] 宿傩和五条悟谁厉害" }] } },
+  { type: "user/message", time: Date.now() - 180000, data: { role: "user", source: { kind: "user" }, content: [{ type: "text", text: "[DFMZ (owner)] 哈哈" }] } },
+  { type: "user/message", time: Date.now() - 170000, data: { role: "user", source: { kind: "latest-reminder" }, content: [{ type: "text", text: "<system-reminder>time</system-reminder>" }] } },
+  { type: "assistant/message", time: Date.now() - 120000, data: { message: { role: "assistant", content: [{ type: "reasoning", text: "think" }, { type: "text", text: "笑啥" }] } } },
+  { type: "user/message", time: Date.now() - 60000, data: { role: "user", source: { kind: "user" }, content: [{ type: "text", text: "[魂魄 (member)] 宿傩和五条悟谁厉害" }] } },
 ];
 const manager = {
   getEffectiveModel: () => ({ provider: "fake", model: "fake" }),
@@ -34,4 +34,8 @@ assert.match(input.recentConversation[0].text, /哈哈/);
 assert.equal(input.recentConversation[1].text, "笑啥");
 assert.match(input.recentConversation[2].text, /宿傩/);
 assert.equal(captured.reasoningEffort, "off");
+assert.equal(typeof input.timeGaps.sinceLastConversationMs, "number");
+assert.ok(input.timeGaps.sinceLastConversationMs >= 59000 && input.timeGaps.sinceLastConversationMs <= 61000, "last conversation age");
+assert.ok(input.timeGaps.sinceLastBotMs >= 119000, "last bot age");
+assert.ok(input.recentConversation[0].ageMs >= 179000, "per-row ageMs");
 console.log("GROUP_REPLY_V4_CONTEXT_TEST_OK", input.recentConversation.length);
