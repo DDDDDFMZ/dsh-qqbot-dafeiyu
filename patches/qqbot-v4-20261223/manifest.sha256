@@ -2,7 +2,7 @@
 cd7f9c917fa262f424b207e6026cb04cb0264dd65cbccf38291da8f51fe7ad76  dsh-qqbot/lib/transport/inbound.js
 44eefbfd58c275b42272356b9771b5502d99c9e0e877d0b500c102de8b1fdc09  dsh-qqbot/lib/features/group-reply-policy.js
 990e97e6b958f43c39076e045872b7c1edaf3a0d92464acc01b7ea9fca3284b9  dsh-qqbot/lib/features/history-store.js
-796dc37eb768e17d8dc761c77abde7e4f388af40fb3215fcfff6af2db582b52e  dsh-qqbot/lib/gateway/middleware-setup.js
+b9630c8ce0126c742f81b944650118eb2b918bbe746fbea873aefa06cb843f2d  dsh-qqbot/lib/gateway/middleware-setup.js
 abcfaddb55334a99d884a16c9f5ff7aa6cedbeff272387527a1b89b411d69f87  dsh-qqbot/lib/gateway/bootstrap.js
 d16821498189d6179373c8d517a6729f8b4480c013e15ed623ba8b6c32ac66c4  dsh-qqbot/lib/media/vision-tool.js
 ce900739fabf51ee18770629f752127d732f925e0a6f9602c216c436a826f695  dsh-qqbot/lib/config.js

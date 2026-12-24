@@ -95,6 +95,8 @@ export function setupMiddlewares(bot, config, manager, logger, pluginCtx) {
         autoHelp: false,
         commands: buildCommandList({ manager, config, logger }),
     });
+    // 给语音插件一个稳定的插入点：语音命令必须先于内置斜杠命令/未知命令兜底处理。
+    slash.middleware.__dshQqbotSlash = true;
     bot.use(slash.middleware);
     bot.use(async (ctx, next) => {
         if (ctx.message.content.trim().startsWith('/')) {
