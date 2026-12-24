@@ -31,6 +31,7 @@ function readJsonl(file) {
 function writeJsonl(file, rows) {
   fs.writeFileSync(file, rows.map((r) => JSON.stringify(r)).join('\n') + (rows.length ? '\n' : ''), 'utf8');
 }
+function redactOpenIds(value) { return String(value ?? "").replace(/\b[0-9A-Fa-f]{32}\b/g, "<OPENID>"); }
 function appendJsonl(file, rows) { if (!rows.length) return; fs.appendFileSync(file, rows.map((r) => JSON.stringify(r)).join('\n') + '\n', 'utf8'); }
 function clip(s, n) { s = String(s ?? ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
 function hashId(prefix, value) { return prefix + crypto.createHash('sha1').update(String(value)).digest('hex').slice(0, 10); }
@@ -139,7 +140,7 @@ async function scanCommand(args) {
       if (m.type !== 'user/message') continue;
       if (m.openid && !personIds.has(m.openid) && !personNames.has(m.senderName)) {
         const id = hashId('cand-person-', m.openid);
-        if (!seenIds.has(id)) { newCands.push({ id, kind: 'people', status: 'pending', name: m.senderName || '未知群友', openid: m.openid, context: clip(m.text, 200), source: { session: s.session, ts: m.time ?? null }, createdAt: new Date().toISOString(), proposedBy: 'auto-scan' }); seenIds.add(id); }
+        if (!seenIds.has(id)) { newCands.push({ id, kind: 'people', status: 'pending', name: m.senderName || '未知群友', openid: '<REDACTED>', openidHash: hashId('openid-', m.openid), context: clip(redactOpenIds(m.text), 200), source: { session: s.session, ts: m.time ?? null }, createdAt: new Date().toISOString(), proposedBy: 'auto-scan' }); seenIds.add(id); }
       }
       const re = /「([^「」\n]{1,12})」|“([^“”\n]{1,12})”|『([^『』\n]{1,12})』/g; let mm;
       while ((mm = re.exec(m.text))) {
@@ -147,7 +148,7 @@ async function scanCommand(args) {
         if (!key || key.length < 2 || key.length > 14) continue; if (m.text.length > 400) continue; if (/[，。！？,.!?、；;：:]/.test(term)) continue; if (['记下了','也就是说'].includes(term)) continue; if (lexKeys.has(key) || knownTerm(term)) continue;
         const id = hashId('cand-term-', key);
         if (seenIds.has(id)) continue; seenIds.add(id);
-        newCands.push({ id, kind: 'lexicon', status: 'pending', term, aliases: [], meaning: '', context: clip(m.text, 240), source: { session: s.session, ts: m.time ?? null }, createdAt: new Date().toISOString(), proposedBy: 'auto-scan' });
+        newCands.push({ id, kind: 'lexicon', status: 'pending', term, aliases: [], meaning: '', context: clip(redactOpenIds(m.text), 240), source: { session: s.session, ts: m.time ?? null }, createdAt: new Date().toISOString(), proposedBy: 'auto-scan' });
       }
     }
   }
@@ -188,7 +189,9 @@ function approveCommand(args) {
   if (cand.status === 'approved') throw new Error('already approved: ' + id);
   const ledger = loadLedger();
   if (cand.kind === 'people') {
-    const p = { id: hashId('person-', cand.openid), openid: cand.openid, name: args.name || cand.name, aliases: splitList(args.aliases), role: args.role || 'member', status: 'approved', notes: args.notes ? [String(args.notes)] : [], evidence: cand.context || '', lastSeen: new Date().toISOString().slice(0, 10) };
+    const openid = String(args.openid || cand.openid || '').toUpperCase();
+    if (!/^[0-9A-F]{32}$/.test(openid)) throw new Error('people 候选不含原始 OpenID（公开仓库已脱敏）；请加 --openid <32位OpenID> 再 approve');
+    const p = { id: hashId('person-', openid), openid, name: args.name || cand.name, aliases: splitList(args.aliases), role: args.role || 'member', status: 'approved', notes: args.notes ? [String(args.notes)] : [], evidence: cand.context || '', lastSeen: new Date().toISOString().slice(0, 10) };
     ledger.people.push(p); writeJsonl(FILES.people, ledger.people);
   } else if (cand.kind === 'style') {
     const st = { id: 'style-' + slugTerm(cand.name || 'member'), name: args.name || cand.name, status: 'approved', summary: args.style || cand.summary || '', examples: splitList(args.examples).length ? splitList(args.examples) : (cand.examples ?? []), source: 'owner approved candidate ' + id, confidence: 'manual', review: 'owner-approved' };

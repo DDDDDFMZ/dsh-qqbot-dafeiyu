@@ -43,6 +43,8 @@ console.log("GROUP_REPLY_V4_CONTEXT_TEST_OK", input.recentConversation.length);
 assert.match(mod.DEFAULT_GROUP_REPLY_PROMPT, /Dの鱼/);
 assert.match(mod.DEFAULT_GROUP_REPLY_PROMPT, /没有特权/);
 assert.match(mod.DEFAULT_GROUP_REPLY_PROMPT, /botSpokeLast/);
+assert.match(mod.DEFAULT_GROUP_REPLY_PROMPT, /向全群发问/);
+assert.match(mod.DEFAULT_GROUP_REPLY_PROMPT, /她\/它\/那鱼/);
 console.log("GROUP_REPLY_V51_PROMPT_TEST_OK");
 
 // V5.2 safety net: pending question from a pending sequence should be promoted.
@@ -53,5 +55,6 @@ assert.equal(mod.shouldPromotePendingQuestion(mkInput("都睡了吗"), "silent",
 assert.equal(mod.shouldPromotePendingQuestion({ ...mkInput("都睡了吗"), recentGroupMessages: [] }, "silent", "group"), false);
 assert.equal(mod.shouldPromotePendingQuestion(mkInput("（不要回复这句话），我看看你修好没"), "silent", "self"), false);
 assert.equal(mod.shouldPromotePendingQuestion(mkInput("卧槽"), "silent", "unclear"), false);
+assert.equal(mod.shouldPromotePendingQuestion(mkInput("几把"), "silent", "unclear"), false, "do not treat 几 as a question");
 assert.equal(mod.shouldPromotePendingQuestion(mkInput("都睡了吗"), "reply", "group"), false);
 console.log("GROUP_REPLY_V52_PROMOTE_TEST_OK");

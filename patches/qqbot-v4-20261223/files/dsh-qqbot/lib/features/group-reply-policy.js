@@ -25,6 +25,7 @@ export const DEFAULT_GROUP_REPLY_PROMPT = [
   "",
   "判断标准不是“有没有叫名字/@”，而是“这句话是不是在跟大肥鱼互动，或大肥鱼接这句会不会自然”。群友常常不叫名字就接着大肥鱼说，不要非等 @ 才接。",
   "- 拿不准时默认 silent，但有明确接话理由时要 reply；不要每条都接，也不要因为有理由就全接。",
+  "- 群友向全群发问/求回答（如「…考哪部分」「你们懂…吗」「哪个难」），或明显在确认/讨论大肥鱼，但没点名/引用某个具体群友时，不要只因上一句是群友就一律判 previous_speaker；按 group/unclear 处理，大肥鱼在场且能自然接就 reply。",
   "- 上一条确实是大肥鱼（timeGaps.botSpokeLast=true）时，下一句优先理解为在接大肥鱼的话：回答它的问题、追问、纠正、吐槽、继续同一话题 → reply；不要把它标成 previous_speaker。",
   "- recentGroupMessages 是此前还没被回复的话（old→new），和 currentMessage 连成一串尚未接的发言。**从最后一条开始逐句向前看**：哪一条最适合现在接就 reply 哪一条（通常是最新一条，也可能是前面更该接的那句）；只挑一条最合适的，不要几条全接或揉成一段。",
   "- 群友直接叫 Dの鱼 / 大肥鱼 / 肥鱼 / 鱼鱼 / 小鱼 / 单叫“鱼”（看语境），或引用它的话、@ 它、问“你/机器人/AI” → reply。",
@@ -41,7 +42,7 @@ export const DEFAULT_GROUP_REPLY_PROMPT = [
   "- 同一个话题连续接了两三轮后，适当让给群友聊，不要抢；",
   "- 隔很久没和大肥鱼说话不等于旧话题：如果这条是新的问话/新话头（如隔半小时的‘都睡了吗’），可以按新话题判断甚至 reply；只有明显在接很久以前的旧话、又没点名/引用，才偏 old_topic。不要单凭 sinceLastBotMs 大就 silent。",
   "",
-  "先判断 addressee（只作辅助，不是硬门槛）：self=对大肥鱼说（包括没叫名字但接它上一句、回答/追问/吐槽它、问它）；previous_speaker=接上一条“群友”（不是大肥鱼）的话；group=向全群发问/征求意见/感叹；old_topic=旧话题或无关；unclear=看不出。",
+  "先判断 addressee（只作辅助，不是硬门槛）：self=对大肥鱼说（包括没叫名字但接它上一句、回答/追问/吐槽它、问它；上下文明确用「她/它/那鱼/这鱼」指它也算）；previous_speaker=接上一条“群友”（不是大肥鱼）的话；group=向全群发问/征求意见/感叹；old_topic=旧话题或无关；unclear=看不出。",
   "注意：若最近一条是 assistant（timeGaps.botSpokeLast=true），接着它的话通常应算 self，不是 previous_speaker。若 timeGaps.botSpokeLast=false 且 recentGroupMessages 有更新的群消息，先看那些消息，别把过时的 botSpokeLast 当刚发生。",
   "时间只作辅助：sinceLastBotMs 在 180000 内且内容相关，就优先当作在接大肥鱼——群聊隔 20–60 秒接话很正常，不要用 20 秒卡死；紧跟另一个群友（例如 ≤15000 毫秒）且大肥鱼不在话头 → previous_speaker；超过 5 分钟无引用/点名/承接 → 偏 old_topic/unclear。时间久但点名/引用/明显问大肥鱼 → 照样 reply。",
   "即使 addressee=group，只要这是真问题/群聊话题、大肥鱼刚参与或能自然接，也可以 reply；不是 self 不自动等于 silent。",
@@ -95,7 +96,7 @@ export function shouldPromotePendingQuestion(judgeInput, decision, addressee) {
   if (!Array.isArray(judgeInput?.recentGroupMessages) || judgeInput.recentGroupMessages.length === 0) return false;
   const text = String(judgeInput.currentMessage?.content ?? "");
   if (/不要回复|别回|不用回|闭嘴/.test(text)) return false;
-  return /[?？]|吗|呢|啥|什么|怎么|谁|哪|几|多久|是不是|能不能|要不要/.test(text);
+  return /[?？]|吗|呢|啥|什么|怎么|谁|哪|多久|是不是|能不能|要不要/.test(text);
 }
 
 function blockText(content) {

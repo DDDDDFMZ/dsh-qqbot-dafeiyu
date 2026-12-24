@@ -3,6 +3,7 @@
 > 2026-12-23 晚 ｜ DSH `0.3.0-rc.4` ｜ 独立 `qqbot` profile ｜ 已绑定 QQ Bot：`bound` / `connected`
 > **v4.1 已部署并运行**：真正修好 gate 取 llm 的 ctx bug（v4 曾全部 fail-open）、加 session preload；提示词 v4、vision/send_meme 加固保留。
 > 最新复盘与 7 项路线见 [docs/V5-ANALYSIS-PLAN.md](docs/V5-ANALYSIS-PLAN.md)。
+> **V5.4（12-24 晚）按聊天记录迭代**：修旧会话仍 pin 在 account（主群聊才真正走 API Key）；judge prompt 加全群发问/第三人称指代；表情包 prompt 提高频率（下一条群消息已发出第一张）；见 [docs/V5.4-CHAT-ITERATION.md](docs/V5.4-CHAT-ITERATION.md)。
 > **V5.3（12-24 00:50）API Key 路由**：qqbot/desktop 模型改走 `deepseek-official/deepseek-flash`（key 在 DSH 凭据库，不入库），token 消耗可在 DeepSeek 平台看；见 [docs/V5.3-API-KEY.md](docs/V5.3-API-KEY.md)。
 > **V5.2（12-24 00:40）未回复历史 + 倒序选句 + 语言风格**：修「四句只看到最后一句」——gate 放行的未@消息也带 pending history、长间隔不再当旧话题、单叫“鱼”也算叫 Dの鱼；见 [docs/V5.2-PENDING-HISTORY.md](docs/V5.2-PENDING-HISTORY.md)。
 > **V5.1（12-24 00:20）智能接话调优**：修正「只接主人」——放宽 20 秒/owner 特权/addressee 硬门槛；见 [docs/V5.1-SMART-REPLY.md](docs/V5.1-SMART-REPLY.md)。
@@ -76,6 +77,8 @@ v2 把 `persona.complete` 改为 `false`，让 QQ 规则与社区 `dsh-meme` 的
 
 | 文件 | 内容 |
 |---|---|
+| [docs/V5.4-CHAT-ITERATION.md](docs/V5.4-CHAT-ITERATION.md) | **最新**：基于 185 轮群聊的迭代（会话模型 pin 修复、judge prompt、发表情包频率） |
+| [docs/FEASIBILITY-VIDEO-VOICE.md](docs/FEASIBILITY-VIDEO-VOICE.md) | 看视频 / 语音聊天可行性、候选插件、DeepSeek ASR/TTS 实测、成本 |
 | [docs/V5.3-API-KEY.md](docs/V5.3-API-KEY.md) | **最新**：切到 DeepSeek API Key 路由（qqbot/desktop）、消耗查看入口、回滚 |
 | [docs/PUBLIC-RELEASE-AUDIT.md](docs/PUBLIC-RELEASE-AUDIT.md) | 公开前审计：密钥全历史扫描 0 命中、OpenID/邮箱脱敏、仓库公开 |
 | [docs/V5.2-PENDING-HISTORY.md](docs/V5.2-PENDING-HISTORY.md) | V5.2：四句测试真实日志、未回复历史进入主 Agent、persistent history、语言风格、topic seeds |
