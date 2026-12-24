@@ -20,3 +20,4 @@ scripts/dev/logs/
 .vscode/
 knowledge/curator.log
 knowledge/.curator-state.json
+/vendor/

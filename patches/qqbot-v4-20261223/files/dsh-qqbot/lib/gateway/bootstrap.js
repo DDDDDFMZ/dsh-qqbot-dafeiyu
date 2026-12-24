@@ -103,6 +103,56 @@ connection) {
         sendFile: (target, source, opts) => bot.sendFile(resolveReplyTarget(target, replyLimiter, false), source, opts),
     };
     // 交付物投递：present 声明的文件在轮末发送到当前会话（outbound 路由触发）
+    // ── 机器人注册表(本地补丁):别的插件(如 qqbot-voice)要挂中间件 / 发语音 ──
+    try {
+        let registry;
+        try {
+            registry = ctx.get('qqbot-bots');
+        }
+        catch {
+            registry = undefined;
+        }
+        if (!registry) {
+            const bots = new Map();
+            const listeners = new Set();
+            registry = {
+                list: bots,
+                onBot(listener) {
+                    listeners.add(listener);
+                    for (const entry of bots.values()) {
+                        try {
+                            listener(entry);
+                        }
+                        catch (error) {
+                            logger?.warn?.(`qqbot-bots listener 出错: ${error?.message ?? error}`);
+                        }
+                    }
+                    return () => listeners.delete(listener);
+                },
+                register(entry) {
+                    bots.set(entry.appId, entry);
+                    for (const listener of listeners) {
+                        try {
+                            listener(entry);
+                        }
+                        catch (error) {
+                            logger?.warn?.(`qqbot-bots listener 出错: ${error?.message ?? error}`);
+                        }
+                    }
+                },
+            };
+            try {
+                ctx.provide('qqbot-bots', registry);
+            }
+            catch (error) {
+                logger?.warn?.(`provide qqbot-bots 失败: ${error?.message ?? error}`);
+            }
+        }
+        registry.register({ appId: config.appId, bot, manager, mediaSender, config, logger });
+    }
+    catch (error) {
+        logger?.warn?.(`qqbot-bots 注册失败: ${error?.message ?? error}`);
+    }
     const deliverablesDeliverer = new DeliverablesDeliverer(sender, mediaSender, config, logger);
     const outbound = createOutboundHandler(manager, sender, config, logger, toolsRegistry, deliverablesDeliverer, turnTracker);
     // session/event 按会话作用域派发。根作用域监听不带 global 收不到

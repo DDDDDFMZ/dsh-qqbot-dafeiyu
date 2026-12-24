@@ -32,3 +32,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\apply-qqbot-v4-pat
 # 之后: 刷新QQ助手.cmd 或 scripts\qqbot-ctl.ps1 -Action refresh
 ```
 回滚：`logs/v4-backup-20261223-2200/`（含 dsh-meme 原件和 vision-tool）；更早的 v3 备存在 `logs/v3-backup-20261223-201313/`。
+
+
+> 2026-12-24 v5.5：`bootstrap.js` 另含 dsh-qqbot-voice 需要的 `qqbot-bots` 服务注册（语音插件挂中间件/发语音）；重装 qqbot 后仍用本补丁目录恢复。

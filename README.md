@@ -77,6 +77,7 @@ v2 把 `persona.complete` 改为 `false`，让 QQ 规则与社区 `dsh-meme` 的
 
 | 文件 | 内容 |
 |---|---|
+| [docs/V5.5-MEDIA.md](docs/V5.5-MEDIA.md) | **最新**：看视频与QQ语音插件落地记录、DeepSeek语音引擎、扫码登录待办 |
 | [docs/V5.4-CHAT-ITERATION.md](docs/V5.4-CHAT-ITERATION.md) | **最新**：基于 185 轮群聊的迭代（会话模型 pin 修复、judge prompt、发表情包频率） |
 | [docs/FEASIBILITY-VIDEO-VOICE.md](docs/FEASIBILITY-VIDEO-VOICE.md) | 看视频 / 语音聊天可行性、候选插件、DeepSeek ASR/TTS 实测、成本 |
 | [docs/V5.3-API-KEY.md](docs/V5.3-API-KEY.md) | **最新**：切到 DeepSeek API Key 路由（qqbot/desktop）、消耗查看入口、回滚 |
